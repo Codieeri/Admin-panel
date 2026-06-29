@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String?
+  role         Role          @default(CANDIDATE)
+  applications Application[]
+  createdAt    DateTime      @default(now())
+}
+
+model Job {
+  id             String        @id @default(cuid())
+  title          String
+  category       String
+  description    String
+  location       String
+  salary         String
+  experience     String
+  employmentType String
+  skills         String[]
+  customQuestions String[]
+  openings       Int           @default(1)
+  isOpen         Boolean       @default(true)
+  applications   Application[]
+  createdAt      DateTime      @default(now())
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  userId          String
+  jobId           String
+  resume          String
+  resumeFileUrl   String?
+  resumeFileKey   String?
+  resumeFileName  String?
+  resumeMimeType  String?
+  linkedin        String
+  github          String
+  portfolio       String?
+  phone           String
+  location        String?
+  yearsExperience String?
+  currentCompany  String?
+  expectedSalary  String?
+  coverLetter     String?
+  status          ApplicationStatus @default(PENDING)
+  createdAt       DateTime          @default(now())
+  user            User              @relation(fields: [userId], references: [id])
+  job             Job               @relation(fields: [jobId], references: [id])
+  notes           AdminNotes[]
+  resumeAsset     ResumeAsset?
+}
+
+model ResumeAsset {
+  id          String      @id @default(cuid())
+  applicationId String    @unique
+  fileName    String
+  contentType String
+  data        Bytes
+  createdAt   DateTime    @default(now())
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model AdminNotes {
+  id            String      @id @default(cuid())
+  applicationId String
+  note          String
+  application   Application @relation(fields: [applicationId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  RECRUITER
+  CANDIDATE
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
